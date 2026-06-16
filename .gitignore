@@ -1,0 +1,46 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+
+# Environment
+.env
+
+# IDE
+.vscode/
+.idea/
+
+# OS
+Thumbs.db
+.DS_Store
+
+# Logs
+*.log
+logs/
+
+# Temp
+*.tmp
+*.bak
+backup_v2/
+process/
+.vibecode-backup/
+.vc-installed-files
+.vc-version
+
+# Not needed for Render
+check_status.ps1
+force_start.py
+free8787.py
+kill*.py
+start*.py
+restart_fastapi.py
+switch_to_main.py
+start_detached.py
+static_server.py
+all_code.txt
+AGENTS.md
+CLAUDE.md
+SUMMARY.md
+test_vision.*

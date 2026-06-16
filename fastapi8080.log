@@ -1,0 +1,52 @@
+INFO:     Started server process [23796]
+INFO:     Waiting for application startup.
+INFO:     Application startup complete.
+INFO:     Uvicorn running on http://0.0.0.0:8080 (Press CTRL+C to quit)
+INFO:     127.0.0.1:58639 - "GET / HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58641 - "GET /agents.html HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58643 - "GET /tasks.html HTTP/1.1" 200 OK
+INFO:     127.0.0.1:60890 - "GET /memory.html HTTP/1.1" 200 OK
+INFO:     127.0.0.1:60893 - "GET /health.html HTTP/1.1" 200 OK
+INFO:     127.0.0.1:60896 - "GET /settings.html HTTP/1.1" 200 OK
+INFO:     127.0.0.1:60900 - "GET /api/system_status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:60903 - "GET /api/obsidian/notes HTTP/1.1" 200 OK
+INFO:     10.40.0.228:60815 - "GET /api/system_status HTTP/1.1" 200 OK
+INFO:     10.40.0.228:50907 - "GET / HTTP/1.1" 200 OK
+INFO:     10.40.0.228:50907 - "GET /dashboard/sebastian.css HTTP/1.1" 200 OK
+INFO:     10.40.0.228:56917 - "GET /dashboard/sebastian.js HTTP/1.1" 200 OK
+INFO:     10.40.0.228:59186 - "GET /orchestrator/tasks?limit=100 HTTP/1.1" 200 OK
+INFO:     10.40.0.228:57564 - "GET /orchestrator/tasks?limit=50 HTTP/1.1" 200 OK
+INFO:     10.40.0.228:50798 - "GET /api/system_status HTTP/1.1" 200 OK
+INFO:     10.40.0.228:50798 - "GET /favicon.ico HTTP/1.1" 404 Not Found
+INFO:     10.40.0.228:63930 - "GET /orchestrator/tasks?limit=50 HTTP/1.1" 200 OK
+INFO:     10.40.0.228:59513 - "GET /api/system_status HTTP/1.1" 200 OK
+INFO:     10.40.0.228:64662 - "GET /agents.html HTTP/1.1" 200 OK
+INFO:     10.40.0.228:64662 - "GET /dashboard/agents.js HTTP/1.1" 200 OK
+INFO:     10.40.0.228:64662 - "GET /api/system_status HTTP/1.1" 200 OK
+INFO:     10.40.0.228:53526 - "GET /orchestrator/agents HTTP/1.1" 200 OK
+INFO:     10.40.0.228:64662 - "GET /api/system_status HTTP/1.1" 200 OK
+INFO:     10.40.0.228:64662 - "GET /orchestrator/tasks?limit=100 HTTP/1.1" 200 OK
+INFO:     10.40.0.228:51857 - "GET /api/system_status HTTP/1.1" 200 OK
+INFO:     10.40.0.228:50801 - "GET /tasks.html HTTP/1.1" 200 OK
+INFO:     10.40.0.228:50801 - "GET /dashboard/tasks.js HTTP/1.1" 200 OK
+INFO:     10.40.0.228:50801 - "GET /api/system_status HTTP/1.1" 200 OK
+INFO:     10.40.0.228:50872 - "GET /orchestrator/tasks?limit=100 HTTP/1.1" 200 OK
+INFO:     10.40.0.228:49673 - "GET /api/system_status HTTP/1.1" 200 OK
+INFO:     10.40.0.228:49673 - "GET /memory.html HTTP/1.1" 200 OK
+INFO:     10.40.0.228:49673 - "GET /dashboard/memory.js HTTP/1.1" 200 OK
+INFO:     10.40.0.228:49673 - "GET /api/system_status HTTP/1.1" 200 OK
+INFO:     10.40.0.228:63257 - "GET /api/obsidian/notes HTTP/1.1" 200 OK
+INFO:     10.40.0.228:58197 - "GET /api/system_status HTTP/1.1" 200 OK
+INFO:     10.40.0.228:53872 - "GET /health.html HTTP/1.1" 200 OK
+INFO:     10.40.0.228:53872 - "GET /dashboard/health.js HTTP/1.1" 200 OK
+INFO:     10.40.0.228:53872 - "GET /api/system_status HTTP/1.1" 200 OK
+INFO:     10.40.0.228:53872 - "GET /api/system_status HTTP/1.1" 200 OK
+INFO:     10.40.0.228:65073 - "GET /api/system_status HTTP/1.1" 200 OK
+INFO:     10.40.0.228:65073 - "GET /api/system_status HTTP/1.1" 200 OK
+INFO:     10.40.0.228:59891 - "GET /settings.html HTTP/1.1" 200 OK
+INFO:     10.40.0.228:59891 - "GET /dashboard/settings.js HTTP/1.1" 404 Not Found
+INFO:     10.40.0.228:59891 - "GET /api/system_status HTTP/1.1" 200 OK
+INFO:     10.40.0.228:50517 - "GET /api/system_status HTTP/1.1" 200 OK
+INFO:     10.40.0.228:54821 - "GET /api/system_status HTTP/1.1" 200 OK
+INFO:     10.40.0.228:58303 - "GET /api/system_status HTTP/1.1" 200 OK
+INFO:     10.40.0.228:56687 - "GET /api/system_status HTTP/1.1" 200 OK

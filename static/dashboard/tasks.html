@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
+    <title>Sebastian Hub | Task Board</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <script>
+      (() => {
+        const s = localStorage.getItem('sebastian-theme');
+        const dark = s === 'dark' || (!s && matchMedia('(prefers-color-scheme: dark)').matches);
+        document.documentElement.setAttribute('data-bs-theme', dark ? 'dark' : 'light');
+      })();
+    </script>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/source-sans-3@5.0.12/index.css" media="print" onload="this.media='all'" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/overlayscrollbars@2.11.0/styles/overlayscrollbars.min.css" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.1/font/bootstrap-icons.min.css" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/apexcharts@3.37.1/dist/apexcharts.css" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/admin-lte@4.0.0/dist/css/adminlte.min.css" />
+    <link rel="stylesheet" href="/dashboard/sebastian.css" />
+  </head>
+  <body class="layout-fixed sidebar-expand-lg bg-body-tertiary">
+    <div class="app-wrapper">
+      <nav class="app-header navbar navbar-expand bg-body shadow-sm">
+        <div class="container-fluid">
+          <ul class="navbar-nav"><li class="nav-item"><a class="nav-link" data-lte-toggle="sidebar" href="#" role="button"><i class="bi bi-list"></i></a></li></ul>
+          <a href="index.html" class="navbar-brand"><span class="brand-text fw-bold">🤖 Sebastian Hub</span></a>
+          <ul class="navbar-nav ms-auto">
+            <li class="nav-item"><button class="nav-link" id="themeToggle"><i class="bi bi-moon-stars" id="themeIcon"></i></button></li>
+          </ul>
+        </div>
+      </nav>
+      <aside class="app-sidebar bg-body-secondary shadow" data-bs-theme="dark">
+        <div class="sidebar-wrapper">
+          <div class="sidebar-brand"><a href="index.html" class="brand-link"><span class="brand-text fw-light">Sebastian AI</span></a></div>
+          <nav class="mt-2">
+            <ul class="nav sidebar-menu flex-column" role="menu">
+              <li class="nav-item"><a href="index.html" class="nav-link"><i class="nav-icon bi bi-speedometer2"></i><p>Dashboard</p></a></li>
+              <li class="nav-item"><a href="agents.html" class="nav-link"><i class="nav-icon bi bi-robot"></i><p>Agents</p></a></li>
+              <li class="nav-item menu-open"><a href="tasks.html" class="nav-link active"><i class="nav-icon bi bi-kanban"></i><p>Task Board</p></a></li>
+              <li class="nav-item"><a href="memory.html" class="nav-link"><i class="nav-icon bi bi-journal-text"></i><p>Memory & Logs</p></a></li>
+              <li class="nav-item"><a href="health.html" class="nav-link"><i class="nav-icon bi bi-heart-pulse"></i><p>System Health</p></a></li>
+              <li class="nav-item"><a href="settings.html" class="nav-link"><i class="nav-icon bi bi-gear"></i><p>Settings</p></a></li>
+            </ul>
+          </nav>
+        </div>
+      </aside>
+      <main class="app-main">
+        <div class="app-content">
+          <div class="container-fluid">
+            <div class="row mb-3">
+              <div class="col-12">
+                <h3 class="page-title">Task Board</h3>
+                <nav aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="index.html">Home</a></li><li class="breadcrumb-item active">Task Board</li></ol></nav>
+              </div>
+            </div>
+
+            <!-- KANBAN COLUMNS -->
+            <div class="row">
+              <!-- Dispatched -->
+              <div class="col-lg-4 col-md-6 mb-3">
+                <div class="card">
+                  <div class="card-header bg-info text-white">
+                    <h5 class="card-title mb-0"><i class="bi bi-send me-1"></i>Dispatched <span class="badge bg-light text-dark" id="countDispatched">0</span></h5>
+                  </div>
+                  <div class="card-body p-2" id="colDispatched" style="min-height:200px">
+                    <div class="text-muted text-center py-3 small">No tasks</div>
+                  </div>
+                </div>
+              </div>
+              <!-- Completed -->
+              <div class="col-lg-4 col-md-6 mb-3">
+                <div class="card">
+                  <div class="card-header bg-success text-white">
+                    <h5 class="card-title mb-0"><i class="bi bi-check-circle me-1"></i>Completed <span class="badge bg-light text-dark" id="countCompleted">0</span></h5>
+                  </div>
+                  <div class="card-body p-2" id="colCompleted" style="min-height:200px">
+                    <div class="text-muted text-center py-3 small">No tasks</div>
+                  </div>
+                </div>
+              </div>
+              <!-- All Tasks Log -->
+              <div class="col-lg-4 col-md-12 mb-3">
+                <div class="card">
+                  <div class="card-header bg-secondary text-white">
+                    <h5 class="card-title mb-0"><i class="bi bi-list-ul me-1"></i>All Tasks <span class="badge bg-light text-dark" id="countAll">0</span></h5>
+                  </div>
+                  <div class="card-body p-0">
+                    <div class="table-responsive" style="max-height:400px;overflow-y:auto">
+                      <table class="table table-sm table-hover mb-0">
+                        <thead><tr><th>Time</th><th>Agent</th><th>Command</th></tr></thead>
+                        <tbody id="allTasksBody"><tr><td colspan="3" class="text-muted text-center">Loading...</td></tr></tbody>
+                      </table>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+          </div>
+        </div>
+      </main>
+      <footer class="app-footer"><div class="float-end d-none d-sm-inline">Built on AdminLTE 4 + FastAPI</div><strong>Sebastian Hub &copy; 2026</strong></footer>
+    </div>
+    <script src="https://cdn.jsdelivr.net/npm/overlayscrollbars@2.11.0/browser/overlayscrollbars.browser.es6.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/jquery@3.7.1/dist/jquery.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/apexcharts@3.37.1/dist/apexcharts.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/admin-lte@4.0.0/dist/js/adminlte.min.js"></script>
+    <script src="/dashboard/sebastian.js"></script>
+    <script src="/dashboard/tasks.js"></script>
+  </body>
+</html>

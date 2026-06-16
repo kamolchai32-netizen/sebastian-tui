@@ -1,0 +1,52 @@
+{
+  "kanban_summary": {
+    "generated_at": "2026-06-16T05:40:59Z",
+    "generated_at_unix": 1781563259,
+    "boards": {
+      "default": {
+        "total": 20,
+        "active": 9,
+        "columns": {
+          "running": [
+            "นำ UI Concept ของ Leo ไปใช้จริงใน start.html",
+            "ปรับปรุง Router ตามคำแนะนำของ Nova (FastAPI + Async)",
+            "WebUI v2.0 — Dashboard ใหม่ (Python/Flask + SocketIO)",
+            "Chat ตอบไทยผ่าน Ollama llama3.2:3b"
+          ],
+          "ready": [
+            "Leo: UI Concept สำหรับ Dashboard ใหม่ (เสร็จ, รอทดสอบ)",
+            "Nova: Performance Audit Report (เสร็จ, รอนำไปปรับปรุง)"
+          ],
+          "done": [
+            "Automation & Persistence (Auto-Update + Startup Script)",
+            "Functional Testing (Model Router Test)",
+            "QC-Logs & Daily Recap Sync",
+            "Context Injection (Daily Recap → Obsidian)",
+            "Multi-Agent Dispatch (Leo + Nova)",
+            "Performance Audit (Nova ตรวจสอบเสร็จ)",
+            "UI Concept Design (Leo ออกแบบเสร็จ)",
+            "WebUI v2.0 — Agent Grid 10 ตัว + Health Gauge + Obsidian Widget",
+            "Chat API เชื่อมต่อ Ollama (llama3.2:3b ตอบไทยได้)",
+            "Bootstrap script (1-click start)",
+            "QC 6/6 PASSED — Health, Chat, Kanban, QC Logs, Notes, Search"
+          ],
+          "blocked": [
+            "ทดสอบระบบ Automation",
+            "ทดสอบระบบ Real-time Chart",
+            "2026-06-15 13:58:49 | CLI: ทดสอบบันทึกจาก Terminal สู่ Obsidian"
+          ],
+          "todo": [],
+          "triage": [],
+          "archived": []
+        },
+        "by_status": {},
+        "by_assignee": {}
+      }
+    },
+    "error": null,
+    "total_tasks": 20,
+    "active_tasks": 9,
+    "by_status": {},
+    "by_assignee": {}
+  }
+}

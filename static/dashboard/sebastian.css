@@ -1,0 +1,95 @@
+/* ============================================
+   Sebastian Hub — Custom Theme Overrides
+   Dark-first, modern, clean
+   ============================================ */
+
+:root {
+  --sebastian-primary: #6366f1;
+  --sebastian-accent: #818cf8;
+  --sebastian-success: #22c55e;
+  --sebastian-warning: #f59e0b;
+  --sebastian-danger: #ef4444;
+  --sebastian-bg-dark: #0f172a;
+  --sebastian-sidebar-bg: #1e293b;
+}
+
+/* Dark sidebar always */
+[data-bs-theme="dark"] .app-sidebar,
+.app-sidebar {
+  background: var(--sebastian-sidebar-bg) !important;
+}
+
+/* Brand gradient */
+.brand-text {
+  background: linear-gradient(135deg, #6366f1, #a78bfa);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+/* Stat cards hover */
+.small-box {
+  border-radius: 12px;
+  transition: transform 0.2s, box-shadow 0.2s;
+}
+.small-box:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 25px rgba(0,0,0,0.15);
+}
+
+/* Card styling */
+.card {
+  border-radius: 12px;
+  border: none;
+  box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+}
+
+/* Agent status badges */
+.agent-status-online { color: #22c55e; }
+.agent-status-busy { color: #f59e0b; }
+.agent-status-offline { color: #ef4444; }
+
+/* Activity log */
+#activityLogBody tr {
+  transition: background 0.15s;
+}
+#activityLogBody tr:hover {
+  background: rgba(99, 102, 241, 0.05);
+}
+
+/* Scrollbar */
+::-webkit-scrollbar { width: 6px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: #475569; border-radius: 3px; }
+
+/* Pulse animation for live indicator */
+@keyframes pulse-green {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.4; }
+}
+.pulse-live {
+  animation: pulse-green 2s infinite;
+}
+
+/* Agent cards */
+.agent-card {
+  transition: transform 0.2s, box-shadow 0.2s;
+  cursor: pointer;
+}
+.agent-card:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 8px 25px rgba(0,0,0,0.12);
+}
+.agent-icon {
+  font-size: 2rem;
+  margin-bottom: 4px;
+}
+
+/* Dispatch panel */
+#dispatchResult .alert {
+  animation: fadeIn 0.3s ease-in;
+}
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(-5px); }
+  to { opacity: 1; transform: translateY(0); }
+}

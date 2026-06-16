@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <title>Sebastian Hub - Dashboard v2.0</title>
+    <style>
+        body { font-family: sans-serif; background: #121212; color: white; padding: 20px; }
+        .grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 15px; margin-top: 20px; }
+        .agent-card { background: #1e1e1e; padding: 15px; border-radius: 8px; text-align: center; border: 1px solid #333; }
+        .status { font-weight: bold; margin-top: 10px; }
+        .online { color: #4caf50; }
+        .offline { color: #f44336; }
+        .obsidian-box { margin-top: 30px; background: #252525; padding: 20px; border-radius: 8px; }
+    </style>
+</head>
+<body>
+    <h1>Sebastian Dashboard v2.0</h1>
+    <div id="health" style="font-size: 1.2em; margin-bottom: 20px;">สถานะระบบ: <span class="online">Online</span></div>
+    
+    <div class="grid" id="agentGrid"></div>
+
+    <div class="obsidian-box">
+        <h2>Kanban (จาก Obsidian)</h2>
+        <div id="kanbanContent">กำลังโหลดข้อมูล...</div>
+    </div>
+
+    <script>
+        const agents = ["Sebastian", "Arthur", "Clara", "Leo", "Hugo", "Thomas", "Aria", "Knights", "Nova", "Maxwell"];
+        const grid = document.getElementById('agentGrid');
+        agents.forEach(a => {
+            grid.innerHTML += `<div class="agent-card"><h3>${a}</h3><div class="status online">● Active</div></div>`;
+        });
+
+        async function updateData() {
+            try {
+                const res = await fetch('/api/obsidian/kanban');
+                const data = await res.text();
+                document.getElementById('kanbanContent').innerHTML = `<pre>${data}</pre>`;
+            } catch(e) { console.error(e); }
+        }
+        updateData();
+        setInterval(updateData, 5000);
+    </script>
+</body>
+</html>

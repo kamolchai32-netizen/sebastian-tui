@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sebastian Hub – Unified Dashboard</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        body { background-color: #09090b; color: #e4e4e7; }
+        .terminal-scroll { scrollbar-width: thin; scrollbar-color: #3f3f46 #09090b; }
+    </style>
+</head>
+<body class="p-6">
+    <div class="max-w-7xl mx-auto">
+        <!-- Header -->
+        <header class="flex justify-between items-center mb-8 border-b border-zinc-800 pb-4">
+            <div>
+                <h1 class="text-3xl font-bold text-blue-500">Sebastian Hub</h1>
+                <p class="text-zinc-500">System Status: <span id="sys-status" class="text-emerald-500">Connecting...</span></p>
+            </div>
+            <div id="ollama-status" class="px-3 py-1 rounded-full text-xs font-mono bg-zinc-900 border border-zinc-800">Ollama: Checking...</div>
+        </header>
+
+        <!-- Main Grid -->
+        <main class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            <!-- Agent Cards -->
+            <section class="lg:col-span-3">
+                <h2 class="text-lg font-semibold mb-4 text-zinc-400">Agents</h2>
+                <div id="agentGrid" class="grid grid-cols-2 md:grid-cols-5 gap-4">
+                    <!-- Agents injected here -->
+                </div>
+            </section>
+
+            <!-- Terminal -->
+            <section class="bg-zinc-950 border border-zinc-800 rounded-xl p-4">
+                <h2 class="text-sm font-semibold mb-2 text-zinc-400">Terminal Output</h2>
+                <div id="terminal-output" class="terminal-scroll h-64 overflow-y-auto font-mono text-xs text-emerald-500 p-2 bg-black rounded"></div>
+                <input id="terminal-input" class="w-full mt-2 bg-zinc-900 border border-zinc-700 p-2 rounded text-sm outline-none focus:border-blue-500" placeholder="> command..." onkeydown="if(event.key==='Enter'){runCommand(this.value); this.value='';}"/>
+            </section>
+
+            <!-- Kanban -->
+            <section class="bg-zinc-900 border border-zinc-800 rounded-xl p-4 lg:col-span-2">
+                <h2 class="text-sm font-semibold mb-2 text-zinc-400">Kanban Board</h2>
+                <div id="kanbanContent" class="text-sm text-zinc-300">Loading Kanban...</div>
+            </section>
+        </main>
+    </div>
+
+    <script>
+        async function refreshAll() {\n            try {
+                // Update Agents
+                const rAgents = await fetch('/orchestrator/agents');
+                const agents = await rAgents.json();
+                const grid = document.getElementById('agentGrid');
+                grid.innerHTML = agents.map(a => `
+                    <div class="bg-zinc-900 border border-zinc-800 p-3 rounded-lg text-center hover:border-blue-500 transition-all">
+                        <div class="text-2xl mb-1">${a.icon}</div>
+                        <div class="font-bold text-sm">${a.name}</div>
+                        <div class="text-xs ${a.status==='idle'?'text-emerald-500':'text-amber-500'}">● ${a.status}</div>
+                    </div>
+                `).join('');
+
+                // Update Terminal (Task Logs)
+                const rTasks = await fetch('/orchestrator/tasks?limit=10');
+                const tasks = await rTasks.json();
+                const termOut = document.getElementById('terminal-output');
+                if (tasks.length > 0) {
+                    termOut.innerHTML = tasks.map(t => 
+                        `<div class="mb-1">[${t.timestamp.slice(11,19)}] ${t.agent_icon} ${t.agent_name}: ${t.command.slice(0, 60)}</div>`
+                    ).join('');
+                } else {
+                    termOut.innerHTML = '<span class="text-zinc-600">No tasks yet. Use the terminal below to dispatch commands.</span>';
+                }
+
+                // System status
+                const rSys = await fetch('/api/system_status');
+                const sys = await rSys.json();
+                const sysStatus = document.getElementById('sys-status');
+                sysStatus.textContent = sys.status.charAt(0).toUpperCase() + sys.status.slice(1);
+                sysStatus.className = sys.status === 'operational' ? 'text-emerald-500' : 'text-red-500';
+                
+                const ollamaEl = document.getElementById('ollama-status');
+                ollamaEl.textContent = 'Ollama: ' + sys.ollama;
+                ollamaEl.className = 'px-3 py-1 rounded-full text-xs font-mono bg-zinc-900 border border-zinc-800 ' + (sys.ollama === 'connected' ? 'text-emerald-500' : 'text-red-500');
+
+                // Kanban
+                const rKanban = await fetch('/api/obsidian/kanban');
+                const kanbanText = await rKanban.text();
+                document.getElementById('kanbanContent').innerHTML = renderKanban(kanbanText);
+
+            } catch (e) {
+                console.error("Refresh error:", e);
+                document.getElementById('sys-status').textContent = 'Error';
+                document.getElementById('sys-status').className = 'text-red-500';
+            }
+        }
+
+        function renderKanban(md) {
+            if (!md || md.trim() === '') return '<span class="text-zinc-600">No Kanban data available.</span>';
+            const lines = md.split('\n');
+            let html = '';
+            let inList = false;
+            for (const line of lines) {
+                const trimmed = line.trim();
+                if (trimmed.startsWith('## ')) {
+                    if (inList) html += '</ul>';
+                    const section = trimmed.replace('## ', '').trim();
+                    const color = section.includes('IN PROGRESS') ? 'text-blue-400' : 
+                                  section.includes('REVIEW') ? 'text-amber-400' :
+                                  section.includes('DONE') ? 'text-emerald-400' :
+                                  section.includes('BLOCKED') ? 'text-red-400' : 'text-zinc-400';
+                    html += `<h3 class="${color} font-bold mt-3 mb-1 text-xs uppercase">${section}</h3><ul class="list-disc list-inside space-y-0.5">`;
+                    inList = true;
+                } else if (trimmed.startsWith('- [x]')) {
+                    html += `<li class="line-through text-zinc-500 pl-2">${trimmed.replace('- [x] ', '')}</li>`;
+                } else if (trimmed.startsWith('- [ ]')) {
+                    html += `<li class="text-zinc-300 pl-2">${trimmed.replace('- [ ] ', '')}</li>`;
+                } else if (trimmed.startsWith('- ') && !trimmed.startsWith('- [x]') && !trimmed.startsWith('- [ ]')) {
+                    html += `<li class="text-zinc-400 pl-2 italic">${trimmed.replace('- ', '')}</li>`;
+                } else if (trimmed.startsWith('🛡️') || trimmed.startsWith('🧠') || trimmed.startsWith('💰') || trimmed.startsWith('✅')) {
+                    html += `<div class="text-xs text-zinc-400 mt-1 pl-2">${trimmed}</div>`;
+                }
+            }
+            if (inList) html += '</ul>';
+            return html || '<pre class="whitespace-pre-wrap text-xs">' + md + '</pre>';
+        }
+
+        async function runCommand(cmd) {
+            if (!cmd.trim()) return;
+            try {
+                await fetch('/orchestrator/dispatch', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({command: cmd})
+                });
+            } catch (e) {
+                console.error("Dispatch error:", e);
+            }
+            refreshAll();
+        }
+
+        // Initialize
+        setInterval(refreshAll, 5000);
+        refreshAll();
+    </script>
+</body>
+</html>

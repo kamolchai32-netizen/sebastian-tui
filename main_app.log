@@ -1,0 +1,35 @@
+C:\Users\Kamolchai\Desktop\SebastianWebUI\main_app.py:363: DeprecationWarning: 
+        on_event is deprecated, use lifespan event handlers instead.
+
+        Read more about it in the
+        [FastAPI docs for Lifespan Events](https://fastapi.tiangolo.com/advanced/events/).
+        
+  @app.on_event("startup")
+C:\Users\Kamolchai\Desktop\SebastianWebUI\main_app.py:367: DeprecationWarning: 
+        on_event is deprecated, use lifespan event handlers instead.
+
+        Read more about it in the
+        [FastAPI docs for Lifespan Events](https://fastapi.tiangolo.com/advanced/events/).
+        
+  @app.on_event("shutdown")
+INFO:sebastian:Starting Sebastian Hub on port 8787...
+INFO:     Started server process [13548]
+INFO:     Waiting for application startup.
+INFO:     Application startup complete.
+ERROR:    [Errno 10048] error while attempting to bind on address ('0.0.0.0', 8787): only one usage of each socket address (protocol/network address/port) is normally permitted
+INFO:     Waiting for application shutdown.
+ERROR:    Traceback (most recent call last):
+  File "C:\Users\Kamolchai\AppData\Local\hermes\hermes-agent\venv\Lib\site-packages\starlette\routing.py", line 638, in lifespan
+    async with self.lifespan_context(app) as maybe_state:
+  File "C:\Users\Kamolchai\AppData\Local\hermes\hermes-agent\venv\Lib\site-packages\fastapi\routing.py", line 229, in __aexit__
+    await self._router._shutdown()
+  File "C:\Users\Kamolchai\AppData\Local\hermes\hermes-agent\venv\Lib\site-packages\fastapi\routing.py", line 4629, in _shutdown
+    await handler()
+  File "C:\Users\Kamolchai\Desktop\SebastianWebUI\main_app.py", line 370, in shutdown
+    await telegram_app.updater.stop()
+  File "C:\Users\Kamolchai\AppData\Local\hermes\hermes-agent\venv\Lib\site-packages\telegram\ext\_updater.py", line 737, in stop
+    raise RuntimeError("This Updater is not running!")
+RuntimeError: This Updater is not running!
+
+ERROR:    Application shutdown failed. Exiting.
+[OK] Port 8787 bound with SO_REUSEADDR

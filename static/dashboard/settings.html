@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
+    <title>Sebastian Hub | Settings</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <script>
+      (() => {
+        const s = localStorage.getItem('sebastian-theme');
+        const dark = s === 'dark' || (!s && matchMedia('(prefers-color-scheme: dark)').matches);
+        document.documentElement.setAttribute('data-bs-theme', dark ? 'dark' : 'light');
+      })();
+    </script>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/source-sans-3@5.0.12/index.css" media="print" onload="this.media='all'" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/overlayscrollbars@2.11.0/styles/overlayscrollbars.min.css" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.1/font/bootstrap-icons.min.css" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/admin-lte@4.0.0/dist/css/adminlte.min.css" />
+    <link rel="stylesheet" href="/dashboard/sebastian.css" />
+  </head>
+  <body class="layout-fixed sidebar-expand-lg bg-body-tertiary">
+    <div class="app-wrapper">
+      <nav class="app-header navbar navbar-expand bg-body shadow-sm">
+        <div class="container-fluid">
+          <ul class="navbar-nav"><li class="nav-item"><a class="nav-link" data-lte-toggle="sidebar" href="#" role="button"><i class="bi bi-list"></i></a></li></ul>
+          <a href="index.html" class="navbar-brand"><span class="brand-text fw-bold">🤖 Sebastian Hub</span></a>
+          <ul class="navbar-nav ms-auto"><li class="nav-item"><button class="nav-link" id="themeToggle"><i class="bi bi-moon-stars" id="themeIcon"></i></button></li></ul>
+        </div>
+      </nav>
+      <aside class="app-sidebar bg-body-secondary shadow" data-bs-theme="dark">
+        <div class="sidebar-wrapper">
+          <div class="sidebar-brand"><a href="index.html" class="brand-link"><span class="brand-text fw-light">Sebastian AI</span></a></div>
+          <nav class="mt-2">
+            <ul class="nav sidebar-menu flex-column" role="menu">
+              <li class="nav-item"><a href="index.html" class="nav-link"><i class="nav-icon bi bi-speedometer2"></i><p>Dashboard</p></a></li>
+              <li class="nav-item"><a href="agents.html" class="nav-link"><i class="nav-icon bi bi-robot"></i><p>Agents</p></a></li>
+              <li class="nav-item"><a href="tasks.html" class="nav-link"><i class="nav-icon bi bi-kanban"></i><p>Task Board</p></a></li>
+              <li class="nav-item"><a href="memory.html" class="nav-link"><i class="nav-icon bi bi-journal-text"></i><p>Memory & Logs</p></a></li>
+              <li class="nav-item"><a href="health.html" class="nav-link"><i class="nav-icon bi bi-heart-pulse"></i><p>System Health</p></a></li>
+              <li class="nav-item menu-open"><a href="settings.html" class="nav-link active"><i class="nav-icon bi bi-gear"></i><p>Settings</p></a></li>
+            </ul>
+          </nav>
+        </div>
+      </aside>
+      <main class="app-main">
+        <div class="app-content">
+          <div class="container-fluid">
+            <div class="row mb-3">
+              <div class="col-12">
+                <h3 class="page-title">Settings</h3>
+                <nav aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="index.html">Home</a></li><li class="breadcrumb-item active">Settings</li></ol></nav>
+              </div>
+            </div>
+
+            <div class="row">
+              <div class="col-lg-6">
+                <div class="card">
+                  <div class="card-header"><h5 class="card-title mb-0"><i class="bi bi-palette me-1"></i>Appearance</h5></div>
+                  <div class="card-body">
+                    <div class="mb-3">
+                      <label class="form-label">Theme</label>
+                      <div class="d-flex gap-2">
+                        <button class="btn btn-outline-primary" id="themeLight"><i class="bi bi-sun"></i> Light</button>
+                        <button class="btn btn-outline-primary" id="themeDark"><i class="bi bi-moon"></i> Dark</button>
+                        <button class="btn btn-outline-secondary" id="themeAuto"><i class="bi bi-circle-half"></i> Auto</button>
+                      </div>
+                    </div>
+                    <div class="mb-0">
+                      <label class="form-label">Refresh Interval</label>
+                      <select class="form-select" id="refreshInterval">
+                        <option value="5000">5 seconds</option>
+                        <option value="10000" selected>10 seconds</option>
+                        <option value="30000">30 seconds</option>
+                        <option value="60000">1 minute</option>
+                      </select>
+                    </div>
+                  </div>
+                </div>
+              </div>
+              <div class="col-lg-6">
+                <div class="card">
+                  <div class="card-header"><h5 class="card-title mb-0"><i class="bi bi-info-circle me-1"></i>About</h5></div>
+                  <div class="card-body">
+                    <table class="table table-sm mb-0">
+                      <tr><td><strong>Version</strong></td><td>2.1.0</td></tr>
+                      <tr><td><strong>Framework</strong></td><td>FastAPI + AdminLTE 4</td></tr>
+                      <tr><td><strong>LLM</strong></td><td>Ollama (llama3.2:3b)</td></tr>
+                      <tr><td><strong>Agents</strong></td><td>10 specialized agents</td></tr>
+                      <tr><td><strong>Memory</strong></td><td>Obsidian Vault</td></tr>
+                      <tr><td><strong>Port</strong></td><td>8800</td></tr>
+                    </table>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+          </div>
+        </div>
+      </main>
+      <footer class="app-footer"><div class="float-end d-none d-sm-inline">Built on AdminLTE 4 + FastAPI</div><strong>Sebastian Hub &copy; 2026</strong></footer>
+    </div>
+    <script src="https://cdn.jsdelivr.net/npm/overlayscrollbars@2.11.0/browser/overlayscrollbars.browser.es6.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/jquery@3.7.1/dist/jquery.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/admin-lte@4.0.0/dist/js/adminlte.min.js"></script>
+    <script src="/dashboard/sebastian.js"></script>
+    <script src="/dashboard/settings.js"></script>
+  </body>
+</html>

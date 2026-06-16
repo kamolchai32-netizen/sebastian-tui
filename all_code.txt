@@ -1,0 +1,351 @@
+import os
+import subprocess
+import requests
+from flask import Flask, request, jsonify, send_from_directory
+
+app = Flask(__name__)
+BASE_DIR = os.path.dirname(os.path.abspath(__file__))
+
+@app.route('/')
+def index():
+    return send_from_directory(BASE_DIR, 'dashboard.html')
+
+@app.route('/chat', methods=['POST'])
+def chat():
+    user_input = request.json.get('message')
+    prompt = f"ตอบคำถามเป็นภาษาไทยเท่านั้น: {user_input}"
+    try:
+        resp = requests.post('http://localhost:11434/api/generate', json={
+            'model': 'llama3.2:3b',
+            'prompt': prompt,
+            'stream': False
+        })
+        ai = resp.json().get('response', 'ไม่สามารถตอบได้')
+    except Exception as e:
+        ai = f"Error: {e}"
+    return jsonify({'response': ai})
+
+@app.route('/run', methods=['POST'])
+def run_cmd():
+    data = request.get_json()
+    cmd = data.get('command')
+    try:
+        result = subprocess.run(cmd, shell=True, capture_output=True, text=True, timeout=10)
+        return result.stdout or result.stderr
+    except Exception as e:
+        return str(e)
+
+@app.route('/api/obsidian/kanban')
+def kanban():
+    try:
+        with open('D:/MyVault/Sebastian/Kanban.md', 'r', encoding='utf-8') as f:
+            return f.read()
+    except:
+        return 'ไม่พบข้อมูล Kanban'
+
+@app.route('/api/qc')
+def qc():
+    try:
+        with open('D:/MyVault/Sebastian/QC-Logs.md', 'r', encoding='utf-8') as f:
+            return ''.join(f.readlines()[-10:])
+    except:
+        return 'ไม่พบข้อมูล QC'
+
+@app.route('/api/system_status')
+def system_status():
+    return jsonify({'status': 'operational', 'agents_active': True, 'ollama': 'connected'})
+
+
+# ── Orchestrator Endpoints ──────────────────────────────────
+from scripts.orchestrator import orchestrator
+
+@app.route('/orchestrator/dispatch', methods=['POST'])
+def orchestrator_dispatch():
+    data = request.get_json(silent=True) or {}
+    cmd = data.get('command', '').strip()
+    src = data.get('source', 'web')
+    if not cmd: return jsonify({'error': 'no command'}), 400
+    return jsonify(orchestrator.dispatch(cmd, source=src))
+
+@app.route('/orchestrator/agents', methods=['GET'])
+def orchestrator_agents():
+    return jsonify(orchestrator.get_all_agents())
+
+@app.route('/orchestrator/tasks', methods=['GET'])
+def orchestrator_tasks():
+    limit = int(request.args.get('limit', 20))
+    return jsonify(orchestrator.get_task_log(limit))
+
+
+if __name__ == '__main__':
+    app.run(host='0.0.0.0', port=8787)
+import chainlit as cl
+import requests
+import subprocess
+import os
+
+# Tenebris State Configuration
+CITY_STATE = {
+    "fog_level": 80,  # 0-100
+    "resources": {"steel": 10, "gold": 0},
+    "population": 50
+}
+
+@cl.on_chat_start
+async def start():
+    await cl.Message(content="🏰 ยินดีต้อนรับสู่ 'เขตชายแดนสิรินธรทมิฬ' (The Sirin Frontier)\n\nบารอนผู้ถูกเนรเทศ โลกแห่งเธเนบริสกำลังรอคำสั่งของคุณ... หมอกมลทินกำลังหนาตัวขึ้น\n\nสถานะเมือง: หมอกระดับ {CITY_STATE['fog_level']}%\nพิมพ์ /help เพื่อดูคำสั่งบริหารเมือง").send()
+
+@cl.on_message
+async def main(message: cl.Message):
+    cmd = message.content
+    
+    if cmd.startswith("/help"):
+        await cl.Message(content="คำสั่งบริหารเมือง:\n/fog - เช็คหมอกมลทิน\n/build <name> - สั่ง Nova สร้างสิ่งก่อสร้าง\n/run <cmd> - สั่งงานกลไก\n/kanban - ตารางงานสภา").send()
+    
+    elif cmd.startswith("/fog"):
+        await cl.Message(content=f"🌫️ หมอกมลทินปกคลุม {CITY_STATE['fog_level']}% ของพื้นที่\nAria กำลังเร่งชำระล้าง...").send()
+    
+    elif cmd.startswith("/build"):
+        await cl.Message(content=f"🔨 Nova และ Arthur ได้รับคำสั่งสร้าง: {cmd.replace('/build ', '')}\nใช้เหล็กไหลทมิฬไป 10 หน่วย").send()
+
+    elif cmd.startswith("/run"):
+        cmd_run = cmd.replace("/run ", "")
+        result = subprocess.run(cmd_run, shell=True, capture_output=True, text=True)
+        await cl.Message(content=f"⚙️ กลไกเธเนบริสตอบสนอง:\n{result.stdout}").send()
+    
+    else:
+        # Default Chat
+        resp = requests.post("http://localhost:11434/api/generate", json={
+            "model": "llama3.2:3b",
+            "prompt": f"ในโลกเธเนบริส ตอบในฐานะบัตเลอร์เซบาสเตียน: {cmd}",
+            "stream": False
+        })
+        ai = resp.json().get('response', '...')
+        await cl.Message(content=f"🧠 Sebastian: {ai}").send()
+import os
+from fastapi import FastAPI, Request
+from fastapi.responses import HTMLResponse, JSONResponse
+from fastapi.staticfiles import StaticFiles
+import uvicorn
+import requests
+import asyncio
+from scripts.orchestrator import orchestrator
+
+app = FastAPI()
+
+# Mount static folder
+app.mount("/static", StaticFiles(directory="static"), name="static")
+
+BASE_DIR = os.path.dirname(os.path.abspath(__file__))
+
+# ── Thai Chat System Prompt ──────────────────────────────────
+THAI_SYSTEM_PROMPT = """คุณคือ Sebastian สมองกลางของระบบ Sebastian Hub ซึ่งเป็นระบบ AI Orchestrator ที่ควบคุม Agent ทั้ง 10 ตัว
+
+หน้าที่ของคุณ:
+- รับคำสั่งจากผู้ใช้ → วิเคราะห์ → ส่งต่อไปยัง Agent ที่เหมาะสม
+- ตอบโต้เป็นภาษาไทยที่เป็นธรรมชาติ สุภาพ กระชับ ตรงประเด็น
+- เข้าใจบริบทของระบบ Sebastian Hub และ Agent ทั้ง 10 ตัว
+
+Agent ทั้ง 10 ตัวในระบบ:
+🧠 Sebastian (Orchestrator) - สมองกลาง
+💰 Arthur (Finance) - การเงินและสถาปัตยกรรม
+🛡️ Maxwell (QA) - ทดสอบและตรวจสอบคุณภาพ
+🎨 Leo (Content) - คอนเทนต์และดีไซน์
+⚡ Nova (DevOps) - ดูแลระบบและประสิทธิภาพ
+💼 Clara (CRM) - จัดการลูกค้า
+🚗 Hugo (Logistics) - โลจิสติกส์และขนส่ง
+🧘 Aria (Wellness) - สุขภาพและไลฟ์สไตล์
+🛡️ Knights (Security) - ความปลอดภัยและเฝ้าระวัง
+🏥 Thomas (Clinical) - คลินิกออร์โธติกส์
+
+กฎ:
+- ตอบเป็นภาษาไทยเท่านั้น
+- หากผู้ใช้ถามเกี่ยวกับ Agent ใด ให้อธิบายหน้าที่ของ Agent นั้น
+- หากผู้ใช้สั่งงาน ให้แนะนำว่าควรส่งไปที่ Agent ใด
+- ตอบตามข้อมูลที่ได้รับ อย่าจินตนาการข้อมูลเอง
+- ใช้ emoji เพื่อให้อ่านง่าย"""
+
+@app.get("/", response_class=HTMLResponse)
+async def index():
+    with open(os.path.join(BASE_DIR, 'dashboard.html'), 'r', encoding='utf-8') as f:
+        return f.read()
+
+@app.post("/chat")
+async def chat(request: Request):
+    data = await request.json()
+    user_input = data.get('message', '').strip()
+    if not user_input:
+        return JSONResponse({'response': 'กรุณาพิมพ์คำถามหรือคำสั่ง'})
+
+    # สร้าง prompt แบบ Thai-Native
+    prompt = f"{THAI_SYSTEM_PROMPT}\n\nผู้ใช้: {user_input}\nSebastian:"
+
+    loop = asyncio.get_event_loop()
+    def call_ollama():
+        try:
+            resp = requests.post('http://localhost:11434/api/generate', json={
+                'model': 'llama3.2:3b',
+                'prompt': prompt,
+                'stream': False,
+                'options': {
+                    'temperature': 0.7,
+                    'top_p': 0.9,
+                    'num_predict': 512
+                }
+            }, timeout=30)
+            return resp.json().get('response', 'ไม่สามารถตอบได้')
+        except requests.exceptions.Timeout:
+            return '⏱️ ระบบใช้เวลานานเกินไป กรุณาลองใหม่'
+        except Exception as e:
+            return f'❌ เกิดข้อผิดพลาด: {e}'
+
+    ai_response = await loop.run_in_executor(None, call_ollama)
+    return JSONResponse({'response': ai_response})
+
+@app.get("/api/system_status")
+async def system_status():
+    # ตรวจสอบสถานะ Ollama จริง
+    ollama_ok = False
+    try:
+        r = requests.get('http://localhost:11434/api/tags', timeout=3)
+        ollama_ok = r.status_code == 200
+    except:
+        pass
+    return JSONResponse({
+        'status': 'operational',
+        'agents_active': True,
+        'ollama': 'connected' if ollama_ok else 'offline'
+    })
+
+# ── Orchestrator Endpoints ──────────────────────────────────
+@app.post("/orchestrator/dispatch")
+async def orchestrator_dispatch(request: Request):
+    data = await request.json()
+    cmd = data.get('command', '').strip()
+    src = data.get('source', 'web')
+    if not cmd:
+        return JSONResponse({'error': 'no command'}), 400
+    result = await orchestrator.dispatch(cmd, source=src)
+    return JSONResponse(result)
+
+@app.get("/orchestrator/agents")
+async def orchestrator_agents():
+    return JSONResponse(orchestrator.get_all_agents())
+
+@app.get("/orchestrator/tasks")
+async def orchestrator_tasks(limit: int = 20):
+    return JSONResponse(orchestrator.get_task_log(limit))
+
+if __name__ == '__main__':
+    uvicorn.run(app, host='0.0.0.0', port=8787)
+"""
+Sebastian Agent Dispatcher
+Manages 10 agents, dispatches tasks, reads Obsidian notes.
+"""
+import os
+import json
+import time
+import random
+from pathlib import Path
+
+VAULT_PATH = r"D:\MyVault\Sebastian"
+
+AGENT_DEFS = [
+    {"id": "sebastian", "name": "Sebastian", "role": "Orchestrator", "icon": "🧠", "status": "Active", "color": "#6366f1"},
+    {"id": "arthur",    "name": "Arthur",   "role": "Finance & Architect", "icon": "💰", "status": "Idle", "color": "#10b981"},
+    {"id": "maxwell",   "name": "Maxwell",  "role": "QA / Tester", "icon": "🛡️", "status": "Idle", "color": "#f59e0b"},
+    {"id": "leo",       "name": "Leo",      "role": "Content & Design", "icon": "🎨", "status": "Idle", "color": "#ec4899"},
+    {"id": "nova",      "name": "Nova",     "role": "DevOps", "icon": "⚡", "status": "Idle", "color": "#8b5cf6"},
+    {"id": "clara",     "name": "Clara",    "role": "CRM", "icon": "💼", "status": "Idle", "color": "#06b6d4"},
+    {"id": "hugo",      "name": "Hugo",     "role": "Logistics", "icon": "🚗", "status": "Idle", "color": "#84cc16"},
+    {"id": "aria",      "name": "Aria",     "role": "Wellness", "icon": "🧘", "status": "Idle", "color": "#14b8a6"},
+    {"id": "knights",   "name": "Knights",  "role": "Security", "icon": "🛡️", "status": "Idle", "color": "#ef4444"},
+    {"id": "thomas",    "name": "Thomas",   "role": "Clinical", "icon": "🏥", "status": "Idle", "color": "#3b82f6"},
+]
+
+# Keyword → agent mapping for auto-dispatch
+KEYWORD_MAP = {
+    "finance": "arthur", "money": "arthur", "budget": "arthur", "invest": "arthur",
+    "crm": "clara", "customer": "clara", "client": "clara", "sale": "clara",
+    "content": "leo", "design": "leo", "write": "leo", "creative": "leo", "image": "leo",
+    "logistics": "hugo", "ship": "hugo", "fleet": "hugo", "delivery": "hugo",
+    "wellness": "aria", "health": "aria", "fitness": "aria", "sleep": "aria",
+    "security": "knights", "monitor": "knights", "alert": "knights", "protect": "knights",
+    "devops": "nova", "deploy": "nova", "server": "nova", "docker": "nova", "ci": "nova",
+    "qa": "maxwell", "test": "maxwell", "bug": "maxwell", "quality": "maxwell",
+    "clinical": "thomas", "orthotics": "thomas", "patient": "thomas", "medical": "thomas",
+}
+
+
+class AgentDispatcher:
+    def __init__(self):
+        self.agents = {a["id"]: dict(a) for a in AGENT_DEFS}
+        self.task_log = []
+
+    def get_all_agents(self):
+        return [dict(v) for v in self.agents.values()]
+
+    def get_agent(self, agent_id):
+        a = self.agents.get(agent_id)
+        return dict(a) if a else None
+
+    def dispatch_task(self, agent_id, task, context=""):
+        agent = self.agents.get(agent_id)
+        if not agent:
+            return {"error": f"Agent {agent_id} not found"}
+
+        agent["status"] = "Working"
+        agent["last_task"] = task[:80]
+        agent["last_active"] = time.time()
+
+        # Simulate processing
+        result = {
+            "agent": agent_id,
+            "agent_name": agent["name"],
+            "task": task[:120],
+            "context": context[:100] if context else "",
+            "status": "completed",
+            "timestamp": time.strftime("%Y-%m-%d %H:%M:%S"),
+            "output": f"✅ {agent['name']} processed: {task[:60]}...",
+        }
+
+        self.task_log.append(result)
+        agent["status"] = "Active"
+        return result
+
+    def dispatch_to_best_agent(self, task, context=""):
+        task_lower = task.lower()
+        best_id = "sebastian"  # default orchestrator
+
+        for keyword, aid in KEYWORD_MAP.items():
+            if keyword in task_lower:
+                best_id = aid
+                break
+
+        return self.dispatch_task(best_id, task, context)
+
+    def health_check_all(self):
+        results = {}
+        for aid, agent in self.agents.items():
+            results[aid] = {
+                "name": agent["name"],
+                "status": agent["status"],
+                "healthy": True,
+                "last_active": agent.get("last_active", 0),
+                "response_ms": random.randint(10, 200),
+            }
+        return results
+
+    def get_agent_note(self, agent_id):
+        """Read agent's Obsidian note if exists"""
+        note_path = Path(VAULT_PATH) / f"{agent_id}.md"
+        if note_path.exists():
+            try:
+                return note_path.read_text(encoding="utf-8")[:5000]
+            except Exception:
+                return None
+        return None
+
+
+# Singleton
+dispatcher = AgentDispatcher()
