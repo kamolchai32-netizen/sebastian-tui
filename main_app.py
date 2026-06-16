@@ -193,33 +193,46 @@ async def settings_page():
 # ═══════════════════════════════════════════════════════════════
 
 @app.get("/api/system_status")
+@app.get("/api/health")
 async def system_status():
     """Real system metrics via psutil"""
-    import psutil, datetime, os as _os
+    import datetime, os as _os
     
-    cpu_percent = psutil.cpu_percent(interval=0)
-    vm = psutil.virtual_memory()
-    # Cross-platform disk path
-    disk_path = 'C:\\' if _os.name == 'nt' else '/'
     try:
-        disk = psutil.disk_usage(disk_path)
-        disk_data = {'used_gb': round(disk.used/(1024**3),1), 'total_gb': round(disk.total/(1024**3),1), 'percent': disk.percent}
+        import psutil
+        cpu_percent = psutil.cpu_percent(interval=0)
+        vm = psutil.virtual_memory()
+        disk_path = 'C:\\' if _os.name == 'nt' else '/'
+        try:
+            disk = psutil.disk_usage(disk_path)
+            disk_data = {'used_gb': round(disk.used/(1024**3),1), 'total_gb': round(disk.total/(1024**3),1), 'percent': disk.percent}
+        except Exception:
+            disk_data = {'used_gb': 0, 'total_gb': 0, 'percent': 0}
+        net = psutil.net_io_counters()
+        procs = len(psutil.pids())
+        cpu_cores = psutil.cpu_count(False)
+        cpu_threads = psutil.cpu_count(True)
     except Exception:
+        cpu_percent = 0
+        vm = type('obj', (object,), {'used': 0, 'total': 0, 'percent': 0})()
         disk_data = {'used_gb': 0, 'total_gb': 0, 'percent': 0}
-    net = psutil.net_io_counters()
-    procs = len(psutil.pids())
+        net = type('obj', (object,), {'bytes_sent': 0, 'bytes_recv': 0})()
+        procs = 0
+        cpu_cores = 0
+        cpu_threads = 0
     
     ollama_status = 'offline'
     ollama_models = []
-    ollama_url = _os.environ.get("OLLAMA_URL", "http://localhost:11434")
-    try:
-        import requests as req
-        r = req.get(f'{ollama_url}/api/tags', timeout=3)
-        if r.status_code == 200:
-            ollama_status = 'connected'
-            ollama_models = [m.get('name', '') for m in r.json().get('models', [])]
-    except:
-        pass
+    ollama_url = _os.environ.get("OLLAMA_URL", "")
+    if ollama_url:
+        try:
+            import requests as req
+            r = req.get(f'{ollama_url}/api/tags', timeout=2)
+            if r.status_code == 200:
+                ollama_status = 'connected'
+                ollama_models = [m.get('name', '') for m in r.json().get('models', [])]
+        except:
+            pass
     
     agents = orchestrator.get_all_agents()
     active = sum(1 for a in agents if a.get('status') != 'offline')
@@ -228,7 +241,7 @@ async def system_status():
     return JSONResponse({
         'status': 'operational' if ollama_status == 'connected' else 'degraded',
         'timestamp': datetime.datetime.now().strftime('%Y-%m-%d %H:%M:%S'),
-        'cpu': {'percent': cpu_percent, 'cores': psutil.cpu_count(False), 'threads': psutil.cpu_count(True)},
+        'cpu': {'percent': cpu_percent, 'cores': cpu_cores, 'threads': cpu_threads},
         'memory': {'used_gb': round(vm.used/(1024**3),1), 'total_gb': round(vm.total/(1024**3),1), 'percent': vm.percent},
         'disk': disk_data,
         'network': {'sent_mb': round(net.bytes_sent/(1024**2),1), 'recv_mb': round(net.bytes_recv/(1024**2),1)},
@@ -236,6 +249,11 @@ async def system_status():
         'ollama': {'status': ollama_status, 'models': ollama_models},
         'agents': {'total': len(agents), 'active': active, 'working': working},
     })
+
+@app.get("/health")
+async def health():
+    """Simple health check for Render"""
+    return JSONResponse({"status": "ok", "service": "sebastian-hub"})
 
 @app.post("/orchestrator/dispatch")
 async def dispatch_cmd(request: Request):

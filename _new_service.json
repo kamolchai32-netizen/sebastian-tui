@@ -1,0 +1,54 @@
+{
+  "deployId": "dep-d8of871o3t8c73dk2r10",
+  "service": {
+    "autoDeploy": "yes",
+    "autoDeployTrigger": "commit",
+    "branch": "master",
+    "createdAt": "2026-06-16T06:58:35.62174Z",
+    "dashboardUrl": "https://dashboard.render.com/web/srv-d8of86ho3t8c73dk2qq0",
+    "id": "srv-d8of86ho3t8c73dk2qq0",
+    "name": "sebastian-hub",
+    "notifyOnFail": "default",
+    "ownerId": "tea-d7ku98e7r5hc73ebk2pg",
+    "repo": "https://github.com/kamolchai32-netizen/sebastian-tui",
+    "rootDir": "",
+    "serviceDetails": {
+      "buildPlan": "starter",
+      "cache": {
+        "profile": "no-cache"
+      },
+      "env": "python",
+      "envSpecificDetails": {
+        "buildCommand": "pip install -r requirements.txt",
+        "startCommand": "uvicorn main_app:app --host 0.0.0.0 --port $PORT"
+      },
+      "healthCheckPath": "/api/system_status",
+      "ipAllowList": [
+        {
+          "cidrBlock": "0.0.0.0/0",
+          "description": "everywhere"
+        }
+      ],
+      "maintenanceMode": {
+        "enabled": false,
+        "uri": ""
+      },
+      "numInstances": 1,
+      "openPorts": null,
+      "plan": "free",
+      "previews": {
+        "generation": "off"
+      },
+      "pullRequestPreviewsEnabled": "no",
+      "region": "virginia",
+      "runtime": "python",
+      "sshAddress": "srv-d8of86ho3t8c73dk2qq0@ssh.virginia.render.com",
+      "url": "https://sebastian-hub.onrender.com"
+    },
+    "slug": "sebastian-hub",
+    "suspended": "not_suspended",
+    "suspenders": [],
+    "type": "web_service",
+    "updatedAt": "2026-06-16T06:58:35.62174Z"
+  }
+}
