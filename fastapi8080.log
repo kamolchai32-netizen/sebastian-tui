@@ -50,3 +50,5 @@ INFO:     10.40.0.228:50517 - "GET /api/system_status HTTP/1.1" 200 OK
 INFO:     10.40.0.228:54821 - "GET /api/system_status HTTP/1.1" 200 OK
 INFO:     10.40.0.228:58303 - "GET /api/system_status HTTP/1.1" 200 OK
 INFO:     10.40.0.228:56687 - "GET /api/system_status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57258 - "GET /health HTTP/1.1" 404 Not Found
+INFO:     127.0.0.1:54403 - "GET / HTTP/1.1" 200 OK

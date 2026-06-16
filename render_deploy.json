@@ -1,0 +1,15 @@
+{
+  "type": "web_service",
+  "name": "sebastian-hub",
+  "repo": "https://github.com/kamolchai32-netizen/sebastian-tui",
+  "branch": "master",
+  "runtime": "python3",
+  "buildCommand": "pip install -r requirements.txt",
+  "startCommand": "uvicorn main_app:app --host 0.0.0.0 --port $PORT",
+  "plan": "free",
+  "region": "singapore",
+  "envVars": [
+    {"key": "TELEGRAM_BOT_TOKEN", "value": "8819154154:AAFMIFaY__o1CSjA6k2_UVcMDMaqwrGQhyU"},
+    {"key": "PYTHON_VERSION", "value": "3.11.0"}
+  ]
+}
