@@ -1,0 +1,60 @@
+{
+  "ownerId": "tea-d7ku98e7r5hc73ebk2pg",
+  "services": [
+    {
+      "cursor": "Azc1-FCBur9jbnU4YmptYzczZGVpbnYw",
+      "service": {
+        "autoDeploy": "yes",
+        "autoDeployTrigger": "commit",
+        "branch": "main",
+        "createdAt": "2026-04-23T09:29:04.412119Z",
+        "dashboardUrl": "https://dashboard.render.com/web/srv-d7kucnu8bjmc73deinv0",
+        "environmentId": "evm-d7kucnnavr4c73e5nb0g",
+        "id": "srv-d7kucnu8bjmc73deinv0",
+        "name": "DiamondCommandCenterBot",
+        "notifyOnFail": "default",
+        "ownerId": "tea-d7ku98e7r5hc73ebk2pg",
+        "repo": "https://github.com/kamolchai32-netizen/DiamondCommandCenterBot",
+        "rootDir": "",
+        "serviceDetails": {
+          "buildPlan": "starter",
+          "cache": {
+            "profile": "no-cache"
+          },
+          "env": "node",
+          "envSpecificDetails": {
+            "buildCommand": "yarn install",
+            "startCommand": "node index.js"
+          },
+          "healthCheckPath": "",
+          "ipAllowList": [
+            {
+              "cidrBlock": "0.0.0.0/0",
+              "description": "everywhere"
+            }
+          ],
+          "maintenanceMode": {
+            "enabled": false,
+            "uri": ""
+          },
+          "numInstances": 1,
+          "openPorts": null,
+          "plan": "free",
+          "previews": {
+            "generation": "off"
+          },
+          "pullRequestPreviewsEnabled": "no",
+          "region": "virginia",
+          "runtime": "node",
+          "sshAddress": "srv-d7kucnu8bjmc73deinv0@ssh.virginia.render.com",
+          "url": "https://diamondcommandcenterbot.onrender.com"
+        },
+        "slug": "diamondcommandcenterbot",
+        "suspended": "not_suspended",
+        "suspenders": [],
+        "type": "web_service",
+        "updatedAt": "2026-04-25T15:49:58.667607Z"
+      }
+    }
+  ]
+}
