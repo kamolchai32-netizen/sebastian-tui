@@ -30,6 +30,34 @@ app = FastAPI(title="Sebastian Hub", version="2.1.0")
 # ── Static Files (CSS, JS, images) ─────────────────────────
 app.mount("/dashboard/static", StaticFiles(directory=DASHBOARD_DIR), name="static")
 
+# Serve root-level assets (CSS, JS) referenced by dashboard HTML
+from fastapi.responses import FileResponse as _FR
+import os as _os
+
+@app.get("/dashboard/sebastian.css", include_in_schema=False)
+async def _css():
+    return _FR(_os.path.join(DASHBOARD_DIR, "sebastian.css"))
+
+@app.get("/dashboard/sebastian.js", include_in_schema=False)
+async def _js():
+    return _FR(_os.path.join(DASHBOARD_DIR, "sebastian.js"))
+
+@app.get("/dashboard/agents.js", include_in_schema=False)
+async def _agents_js():
+    return _FR(_os.path.join(DASHBOARD_DIR, "agents.js"))
+
+@app.get("/dashboard/tasks.js", include_in_schema=False)
+async def _tasks_js():
+    return _FR(_os.path.join(DASHBOARD_DIR, "tasks.js"))
+
+@app.get("/dashboard/health.js", include_in_schema=False)
+async def _health_js():
+    return _FR(_os.path.join(DASHBOARD_DIR, "health.js"))
+
+@app.get("/dashboard/memory.js", include_in_schema=False)
+async def _memory_js():
+    return _FR(_os.path.join(DASHBOARD_DIR, "memory.js"))
+
 # ── Telegram imports ────────────────────────────────────────
 from telegram import Update, Bot
 from telegram.ext import (
